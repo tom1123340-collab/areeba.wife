@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Areeba • Surprise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#07060a;
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.65);
+      --gold:#f2c76e;
+      --rose:#ff6aa6;
+      --mint:#41f7c5;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(242,199,110,.15), transparent 55%),
+        radial-gradient(1000px 600px at 90% 30%, rgba(255,106,166,.12), transparent 55%),
+        radial-gradient(900px 500px at 50% 90%, rgba(65,247,197,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow-x:hidden;
+    }
+
+    /* confetti canvas */
+    #confetti{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index:0;
+      opacity:.95;
+    }
+
+    header{
+      position:relative;
+      z-index:2;
+      padding:22px 18px;
+      display:flex;
+      justify-content:center;
+    }
+
+    .topbar{
+      width:min(1100px, 100%);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+    }
+
+    .brand{display:flex; align-items:center; gap:12px; user-select:none;}
+
+    .logo{
+      width:42px; height:42px;
+      border-radius:14px;
+      background: linear-gradient(135deg, rgba(242,199,110,.25), rgba(255,106,166,.20));
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      display:grid; place-items:center;
+    }
+    .logo span{font-size:18px}
+
+    .brand h1{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      color:rgba(255,255,255,.78);
+      font-weight:600;
+    }
+
+    .pill{
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      color:rgba(255,255,255,.72);
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    main{
+      position:relative;
+      z-index:1;
+      padding: 28px 18px 70px;
+      display:grid;
+      place-items:center;
+      min-height:calc(100vh - 80px);
+    }
+
+    .wrap{width:min(1100px,100%)}
+
+    .hero{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:22px;
+      align-items:stretch;
+    }
+    @media (max-width: 900px){.hero{grid-template-columns: 1fr;}}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(600px 240px at 30% 0%, rgba(242,199,110,.18), transparent 60%),
+        radial-gradient(500px 260px at 95% 15%, rgba(255,106,166,.15), transparent 60%),
+        radial-gradient(500px 280px at 50% 110%, rgba(65,247,197,.10), transparent 60%);
+      pointer-events:none;
+      z-index:0;
+    }
+    .card > *{position:relative; z-index:1}
+
+    .hero-left{padding:26px 26px 22px;}
+
+    .surprise-tag{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.78);
+      font-size:13px;
+      margin-bottom:16px;
+    }
+
+    .spark{
+      width:10px;height:10px;border-radius:50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 6px rgba(242,199,110,.16);
+      animation:pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.25);opacity:1}}
+
+    .greet{
+      font-family: "Playfair Display", serif;
+      font-size: clamp(30px, 4.8vw, 54px);
+      margin:0;
+      line-height:1.05;
+    }
+    .greet .name{color: var(--gold); text-shadow: 0 0 30px rgba(242,199,110,.25)}
+
+    .sub{
+      margin:12px 0 18px;
+      color:var(--muted);
+      line-height:1.7;
+      max-width:62ch;
+      font-size:15px;
+    }
+
+    .actions{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+
+    button{
+      font-family:inherit;
+      border:0;
+      cursor:pointer;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-weight:600;
+      letter-spacing:.02em;
+      transition: transform .15s ease, filter .2s ease, background .2s ease;
+      user-select:none;
+      color:inherit;
+    }
+
+    .btn-primary{
+      background: linear-gradient(135deg, rgba(242,199,110,.95), rgba(255,106,166,.55));
+      color:#120f0a;
+      box-shadow: 0 18px 40px rgba(242,199,110,.14);
+    }
+    .btn-primary:hover{transform: translateY(-2px); filter:saturate(1.05)}
+
+    .btn-ghost{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.88);
+    }
+    .btn-ghost:hover{transform: translateY(-2px); background: rgba(255,255,255,.08)}
+
+    .steps{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:12px;
+    }
+    @media (max-width: 700px){.steps{grid-template-columns:1fr;}}
+
+    .step{
+      padding:14px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.045);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .step .k{font-size:12px; color:rgba(255,255,255,.6); letter-spacing:.14em; text-transform:uppercase; font-weight:800;}
+    .step .v{margin-top:7px; font-size:14px; color:rgba(255,255,255,.88); line-height:1.5}
+
+    .hero-right{padding:18px; display:flex; flex-direction:column; gap:12px;}
+
+    .lockbox{
+      padding:16px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.12);
+      display:flex; flex-direction:column; gap:12px;
+    }
+
+    .lock-head{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .lock-title{
+      margin:0;
+      font-size:14px;
+      color:rgba(255,255,255,.84);
+      font-weight:800;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+
+    .status{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:rgba(255,255,255,.72);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .letter{
+      border-radius: 16px;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      padding:16px;
+    }
+
+    .letter .script{
+      font-family: "Great Vibes", cursive;
+      font-size: 34px;
+      color: rgba(255,255,255,.92);
+      margin:0 0 6px;
+    }
+
+    .letter p{margin:0; color: rgba(255,255,255,.70); line-height:1.75; font-size:14px;}
+
+    .reveal{
+      display:none;
+      margin-top:10px;
+      padding:16px;
+      border-radius: 16px;
+      border:1px solid rgba(242,199,110,.25);
+      background: linear-gradient(180deg, rgba(242,199,110,.12), rgba(255,106,166,.07));
+    }
+
+    .reveal h2{
+      margin:0 0 6px;
+      font-size:16px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color: rgba(255,255,255,.90);
+    }
+
+    .reveal .love{
+      font-family:"Playfair Display", serif;
+      font-size: 22px;
+      color: var(--gold);
+      margin:0 0 10px;
+    }
+
+    .reveal .list{
+      margin:0;
+      padding-left:16px;
+      color: rgba(255,255,255,.72);
+      line-height:1.7;
+      font-size:14px;
+    }
+
+    .footer-note{margin-top:12px; color: rgba(255,255,255,.45); font-size:12px; text-align:center;}
+
+    /* modal */
+    .modal{
+      position:fixed; inset:0;
+      display:none;
+      place-items:center;
+      padding:18px;
+      background: rgba(0,0,0,.55);
+      z-index:10;
+    }
+    .modal.show{display:grid;}
+
+    .modal-card{
+      width:min(920px, 100%);
+      border-radius: 20px;
+      background: rgba(10,9,14,.88);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .modal-head{
+      padding:16px 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+
+    .modal-head h3{margin:0; font-size:14px; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.78)}
+
+    .xbtn{
+      width:40px;height:40px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.82);
+      display:grid; place-items:center;
+      font-size:18px;
+      padding:0;
+    }
+
+    .modal-body{padding:18px}
+
+    .stage{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 800px){.stage{grid-template-columns:1fr;}}
+
+    .codebox{
+      border-radius: 16px;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      padding:14px;
+      overflow:hidden;
+    }
+
+    .codebox .label{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.6); font-weight:900; margin-bottom:10px;}
+
+    pre{
+      margin:0;
+      white-space:pre-wrap;
+      word-break:break-word;
+      color: rgba(255,255,255,.86);
+      font-size:12.5px;
+      line-height:1.7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .big-message{
+      border-radius: 16px;
+      border:1px solid rgba(242,199,110,.25);
+      background: linear-gradient(180deg, rgba(242,199,110,.12), rgba(255,106,166,.07));
+      padding:16px;
+    }
+
+    .big-message h2{
+      margin:0 0 8px;
+      font-family:"Playfair Display", serif;
+      font-size: 24px;
+      color: var(--gold);
+    }
+
+    .big-message p{margin:0; color: rgba(255,255,255,.75); line-height:1.75; font-size:14.5px;}
+
+    .sr-only{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+  </style>
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span>✦</span></div>
+        <h1>Areeba • Surprise</h1>
+      </div>
+      <div class="pill" id="subpill">Tap to reveal</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="hero">
+        <section class="card hero-left" aria-label="Surprise page">
+          <div class="surprise-tag"><span class="spark" aria-hidden="true"></span>for my wife</div>
+          <h2 class="greet">Areeba <span class="name">Mateen</span></h2>
+          <p class="sub">A surprise web built with love and “all coders” energy. Click to unlock the message.</p>
+
+          <div class="actions">
+            <button class="btn-primary" id="revealBtn">Unlock the Surprise</button>
+            <button class="btn-ghost" id="codesBtn">Show “All Coders” Message</button>
+          </div>
+
+          <div class="steps" aria-hidden="true">
+            <div class="step"><div class="k">Step 1</div><div class="v">Tap unlock.</div></div>
+            <div class="step"><div class="k">Step 2</div><div class="v">Confetti + reveal.</div></div>
+            <div class="step"><div class="k">Step 3</div><div class="v">Read the love.</div></div>
+          </div>
+        </section>
+
+        <aside class="card hero-right" aria-label="Locked letter">
+          <div class="lockbox">
+            <div class="lock-head">
+              <p class="lock-title">Locked Box</p>
+              <span class="status" id="statusPill">Not opened</span>
+            </div>
+
+            <div class="letter">
+              <div class="script">Dear Areeba</div>
+              <p>Until you unlock, this letter stays hidden like a secret repo.</p>
+            </div>
+
+            <div class="reveal" id="revealBox" aria-live="polite">
+              <h2>Unlocked ✨</h2>
+              <div class="love">You’re my favorite thing that ever compiled.</div>
+              <ul class="list">
+                <li>I choose you—today, tomorrow, always.</li>
+                <li>Your smile is my calm in the chaos.</li>
+                <li>With you, life feels like home.</li>
+              </ul>
+              <div class="footer-note">— With all my heart, always.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">All Coders Love Message</h3>
+        <button class="xbtn" id="closeModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stage">
+          <div class="codebox">
+            <div class="label">README.md</div>
+            <pre id="codePre">// AreebaMateenLove
+function loveYou() {
+  return {
+    name: "Areeba Mateen",
+    priority: "forever",
+    bugs: 0,
+    happiness: "max",
+    timeComplexity: "O(1) to miss you",
+    deployed: true
+  };
+}
+
+const result = loveYou();
+console.log("✅ Love unlocked:", result.name);
+</pre>
+          </div>
+          <div class="big-message">
+            <h2>“All coders” approved ❤️</h2>
+            <p>
+              Dear Areeba, this page is powered by pure affection.
+              We wrote no tests for you—because you always pass.
+              You are the sweetest exception, the best feature, and the whole reason we keep building.
+            </p>
+            <p style="margin-top:12px; color: rgba(255,255,255,.7); font-size:14.5px; line-height:1.75;">
+              Press <b>Unlock</b> to see the final message, then imagine a thousand confetti pieces cheering your name.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Confetti (simple canvas burst) ----------
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    function resize(){
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const colors = ['#f2c76e','#ff6aa6','#41f7c5','rgba(255,255,255,.9)'];
+
+    let confettiPieces = [];
+    let animId = null;
+
+    function spawnBurst(x, y){
+      const count = 180;
+      const spread = Math.PI * 2;
+      for(let i=0;i<count;i++){
+        const angle = (Math.random()*spread) - Math.PI;
+        const speed = 3 + Math.random()*6;
+        confettiPieces.push({
+          x, y,
+          vx: Math.cos(angle)*speed,
+          vy: Math.sin(angle)*speed - (2+Math.random()*2),
+          g: 0.12 + Math.random()*0.14,
+          rot: Math.random()*Math.PI,
+          vr: (Math.random()*0.3 - 0.15),
+          w: 5 + Math.random()*6,
+          h: 6 + Math.random()*10,
+          color: colors[(Math.random()*colors.length)|0],
+          life: 90 + (Math.random()*40)|0
+        });
+      }
+      if(animId==null) animId = requestAnimationFrame(tick);
+    }
+
+    function tick(){
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      confettiPieces.forEach(p=>{
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.rot += p.vr;
+        p.life -= 1;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < window.innerHeight + 80);
+
+      if(confettiPieces.length){
+        animId = requestAnimationFrame(tick);
+      } else {
+        animId = null;
+        ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      }
+    }
+
+    function burstAtCenter(){
+      spawnBurst(window.innerWidth/2, window.innerHeight*0.32);
+      // extra micro bursts
+      spawnBurst(window.innerWidth*0.32, window.innerHeight*0.35);
+      spawnBurst(window.innerWidth*0.68, window.innerHeight*0.30);
+    }
+
+    // ---------- UI logic ----------
+    const revealBtn = document.getElementById('revealBtn');
+    const codesBtn = document.getElementById('codesBtn');
+    const revealBox = document.getElementById('revealBox');
+    const statusPill = document.getElementById('statusPill');
+    const subpill = document.getElementById('subpill');
+
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('closeModal');
+
+    let unlocked = false;
+
+    function unlock(){
+      if(unlocked) return;
+      unlocked = true;
+
+      subpill.textContent = 'Unlocked • enjoy!';
+      statusPill.textContent = 'Opened';
+      revealBox.style.display = 'block';
+
+      burstAtCenter();
+      setTimeout(()=>burstAtCenter(), 450);
+      setTimeout(()=>burstAtCenter(), 900);
+
+      // friendly attention
+      setTimeout(()=>{ document.querySelector('.footer-note')?.scrollIntoView?.({behavior:'smooth', block:'nearest'}); }, 200);
+    }
+
+    revealBtn.addEventListener('click', unlock);
+
+    codesBtn.addEventListener('click', ()=>{
+      modal.classList.add('show');
+      // pause any scroll jank by focusing close button
+      closeModal.focus();
+    });
+
+    closeModal.addEventListener('click', ()=>modal.classList.remove('show'));
+
+    modal.addEventListener('click', (e)=>{
+      if(e.target === modal) modal.classList.remove('show');
+    });
+
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape') modal.classList.remove('show');
+    });
+
+    // Optional: show gentle confetti on first load after a short delay
+    setTimeout(()=>{ spawnBurst(window.innerWidth/2, window.innerHeight*0.18); }, 650);
+  </script>
+</body>
+</html>
+
